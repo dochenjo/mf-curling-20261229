@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAMMER TIME — Ember vs Frost Curling</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="rink" width="1280" height="800" aria-label="Curling sheet, seen from above"></canvas>
+  <div id="controls">
+    <button id="btn-turn" type="button">Turn: IN ⟳ (Q/E)</button>
+    <button id="btn-deliver" type="button">Hold to charge, release to deliver</button>
+    <button id="btn-sweep" type="button">SWEEP! (hold S)</button>
+    <button id="btn-ends" type="button">Ends: 4</button>
+    <button id="btn-sound" type="button">Sound: on (M)</button>
+    <button id="btn-pause" type="button">Pause (P)</button>
+    <button id="btn-restart" type="button">New match (R)</button>
+  </div>
+  <p id="help">Mouse aims · hold mouse / SPACE to charge weight, release to slide · hold S or mouse while sliding to sweep ·
+  Q/E handle turn · ↑/↓ fine weight · ←/→ fine aim · P pause · M mute</p>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
