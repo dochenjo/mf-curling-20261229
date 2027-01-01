@@ -1,5 +1,6 @@
 // match.js — match state: teams, ends, hammer, delivery order, score table.
 import { SHEET, makeStone, scoreEnd, nextHammer } from './physics.js';
+import { newCup, applyCupIce, advanceCup, unlockAchievement } from './tournament.js';
 
 export const TEAMS = {
   ember: { id: 'ember', name: 'EMBER', skip: 'You', colour: '#e23b2e', dark: '#8f1d12', light: '#ffb3a3' },
@@ -7,7 +8,7 @@ export const TEAMS = {
 };
 export const STONES_PER_END = 8;
 
-export function newMatch(totalEnds = 4) {
+export function newMatch(totalEnds = 4, cup = newCup(), achievements = []) {
   return {
     totalEnds, end: 1, hammer: 'ember', stones: [], thrown: { ember: 0, frost: 0 },
     score: { ember: 0, frost: 0 }, endScores: [], phase: 'title',
@@ -16,6 +17,9 @@ export function newMatch(totalEnds = 4) {
     banner: '', commentary: 'Welcome to the Pebble Palace.', bannerUntil: 0,
     aiPlan: null, aiTimer: 0, scoring: null, winner: null, paused: false,
     shotClock: 0, lastShotLabel: '',
+    cup, achievements, shotCall: 'draw', tracer: null, replayUntil: 0,
+    toast: '', toastUntil: 0, sweptSeconds: 0, opponentMoved: false,
+    stats: { takeouts: 0, guards: 0, buttons: 0, callsMade: 0 },
   };
 }
 
@@ -28,6 +32,7 @@ export function endComplete(match) {
 }
 
 export function startEnd(match) {
+  applyCupIce(match.cup);   // tonight's rink: friction + curl for this rung
   match.stones = [];
   match.thrown = { ember: 0, frost: 0 };
   match.turnTeam = firstThrower(match);
@@ -73,6 +78,8 @@ export function settleShot(match, now) {
   match.phase = match.turnTeam === 'ember' ? 'aim' : 'aiThink';
   match.aiTimer = 0;
   match.weight = 46;
+  match.sweptSeconds = 0;
+  match.opponentMoved = false;
 }
 
 export function finishEnd(match, now) {
@@ -83,6 +90,10 @@ export function finishEnd(match, now) {
     frost: result.team === 'frost' ? result.points : 0,
   });
   if (result.team) match.score[result.team] += result.points;
+  if (result.team === 'ember' && match.hammer === 'frost') {
+    const a = unlockAchievement(match, 'steal');
+    if (a) { match.toast = `${a.icon} ACHIEVEMENT — ${a.label}`; match.toastUntil = now + 3600; }
+  }
   match.hammer = nextHammer(match.hammer, result.team);
   match.phase = 'scoring';
   match.aiTimer = 0;
@@ -104,11 +115,15 @@ export function advanceAfterScoring(match) {
       match.banner = 'TIED — EXTRA END!';
     } else {
       match.winner = match.score.ember > match.score.frost ? 'ember' : 'frost';
+      const cupResult = advanceCup(match.cup, match.winner === 'ember');
+      if (match.winner === 'ember') unlockAchievement(match, 'climber');
+      match.cupResult = cupResult;
       match.phase = 'matchEnd';
       match.banner = `${TEAMS[match.winner].name} WINS THE MATCH!`;
       match.commentary = match.winner === 'ember'
-        ? 'Champion of the Pebble Palace. Rematch?'
-        : 'Frost takes it. Run it back — press R.';
+        ? (cupResult.champion ? 'PEBBLE CUP CHAMPION! The Sovereign bows. Rematch?'
+           : 'Cup match won — you climb the ladder. Next rink awaits!')
+        : 'Frost takes it. Same rung, run it back — press R.';
       return;
     }
   }

@@ -8,12 +8,23 @@ export const SHEET = {
   teeX: 1018, teeY: 460,                               // centre of the house
   ring12: 172, ring8: 116, ring4: 58, button: 19,      // house ring radii
   hogFarX: 742, hogNearX: 300, backX: 1212,            // lines
-  stoneR: 17,
+  stoneR: 19,
 };
 export const FRICTION = 58;          // px/s^2 deceleration on unswept ice
 export const SWEEP_FRICTION = 0.62;  // sweeping melts a film: stone runs farther
 export const CURL_ACCEL = 12.5;      // max lateral px/s^2, reached as stone slows
 export const REST_SPEED = 4;         // below this a stone is at rest
+
+// Ice condition of the current Pebble Cup rink (tournament.js sets it):
+// multipliers on friction and curl. The aim preview runs the same step
+// function, so the dotted arc always tells the truth about tonight's ice.
+let iceFriction = 1;
+let iceCurl = 1;
+export function setIceCondition(frictionMul, curlMul) {
+  iceFriction = frictionMul;
+  iceCurl = curlMul;
+}
+export function iceCondition() { return { friction: iceFriction, curl: iceCurl }; }
 
 export function makeStone(team, x, y) {
   return { team, x, y, vx: 0, vy: 0, turn: 1, spin: 0, moving: false,
@@ -40,11 +51,11 @@ export function stepStones(stones, dt, sweeping, delivered) {
     // Curl: lateral acceleration perpendicular to travel, growing as the
     // stone slows (the classic late curl). Sweeping straightens the line.
     const curlGrow = Math.max(0, Math.min(1, 1.15 - sp / 520));
-    const curl = s.turn * CURL_ACCEL * curlGrow * (isSwept ? 0.38 : 1);
+    const curl = s.turn * CURL_ACCEL * iceCurl * curlGrow * (isSwept ? 0.38 : 1);
     s.vx += -uy * curl * dt;
     s.vy += ux * curl * dt;
     // Friction opposes travel; a swept path keeps its speed far longer.
-    const decel = FRICTION * (isSwept ? SWEEP_FRICTION : 1);
+    const decel = FRICTION * iceFriction * (isSwept ? SWEEP_FRICTION : 1);
     const sp2 = speedOf(s);
     const drop = Math.min(sp2, decel * dt);
     s.vx -= (s.vx / sp2) * drop;

@@ -27,6 +27,8 @@ export function attachInput(canvas, hooks) {
 export function bindButtons(hooks) {
   const on = (id, event, fn) => document.getElementById(id)?.addEventListener(event, fn);
   on('btn-turn', 'click', () => hooks.onToggleTurn());
+  on('btn-call', 'click', () => hooks.onCycleCall());
+  on('btn-replay', 'click', () => hooks.onReplay());
   on('btn-ends', 'click', () => hooks.onCycleEnds());
   on('btn-sound', 'click', () => hooks.onToggleSound());
   on('btn-pause', 'click', () => hooks.onTogglePause());
