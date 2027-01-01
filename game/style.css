@@ -3,8 +3,8 @@ body { margin: 0; background: #0b1626; color: #eaf4ff; font-family: "Segoe UI", 
 #stage { max-width: 1280px; margin: 0 auto; padding: 6px; }
 #rink { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 18px 50px rgba(0,0,0,.55); cursor: crosshair; touch-action: none; }
 #controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-#controls button { flex: 1 1 auto; padding: 10px 12px; border: 2px solid #3d6ea5; border-radius: 10px;
-  background: #16324f; color: #eaf4ff; font-weight: 700; font-size: 15px; cursor: pointer; }
+#controls button { flex: 1 1 auto; padding: 9px 6px; border: 2px solid #3d6ea5; border-radius: 10px;
+  background: #16324f; color: #eaf4ff; font-weight: 700; font-size: 13.5px; white-space: nowrap; cursor: pointer; }
 #controls button:hover, #controls button:focus-visible { background: #1f4a73; outline: 3px solid #ffd166; }
 #btn-sweep { background: #7a2d12; border-color: #e07a3f; }
 #help { text-align: center; color: #b9d4ee; font-size: 14px; margin: 8px 0 2px; }
